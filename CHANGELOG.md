@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The project follows
 
 ### Changed
 
+- Moved bundled SDK and Zod dependencies to `devDependencies` so `npm`/`npx`
+  installs pull zero transitive packages.
 - Moved the MCP server package to the repository root (`src/`, `tests/`, root
   `package.json`), renamed the npm package to `@alex13slem/openproject-mcp`,
   and renamed the repository to `openproject-mcp`.
