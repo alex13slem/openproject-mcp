@@ -4,16 +4,15 @@
   "title": "OpenProject",
   "description": "Manage OpenProject projects, work packages, files, relations, boards, users, and notifications.",
   "repository": {
-    "url": "https://github.com/alex13slem/openproject-codex-plugin",
-    "source": "github",
-    "subfolder": "plugins/openproject"
+    "url": "https://github.com/alex13slem/openproject-mcp",
+    "source": "github"
   },
   "version": "0.5.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
-      "identifier": "openproject-codex-plugin",
+      "identifier": "@alex13slem/openproject-mcp",
       "version": "0.5.0",
       "transport": {
         "type": "stdio"
@@ -31,6 +30,13 @@
           "description": "OpenProject API token",
           "isRequired": true,
           "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "OPENPROJECT_ENV_FILE",
+          "description": "Optional path to an env file; defaults to ~/.config/openproject-mcp/env",
+          "isRequired": false,
+          "isSecret": false,
           "format": "string"
         },
         {
@@ -63,6 +69,14 @@
           "isRequired": false,
           "isSecret": false,
           "format": "string"
+        },
+        {
+          "name": "OPENPROJECT_TOOLSET",
+          "description": "Tool selection: core for the 20 essential tools, all for the full 41-tool surface",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string",
+          "default": "all"
         }
       ]
     }

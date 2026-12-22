@@ -19,7 +19,7 @@ body:
       label: Reproduction steps
       placeholder: |
         1. Configure ...
-        2. Ask Codex to ...
+        2. Ask your MCP client to ...
         3. Observe ...
     validations:
       required: true
@@ -33,4 +33,4 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Include OS, Bun version, Codex version, and OpenProject version when known.
+      description: Include OS, Bun/Node version, MCP client name and version, and OpenProject version when known.

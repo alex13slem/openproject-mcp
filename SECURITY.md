@@ -11,6 +11,8 @@ customer data from the report.
 
 ## Credential safety
 
-The plugin reads an OpenProject API token from a local environment file. Keep
-that file outside the repository with permissions limited to your user. If a
-token is exposed, revoke it in OpenProject immediately and issue a replacement.
+The server reads an OpenProject API token from environment variables or an
+optional local environment file (`OPENPROJECT_ENV_FILE`, defaulting to
+`~/.config/openproject-mcp/env`). Keep that file outside the repository with
+permissions limited to your user. If a token is exposed, revoke it in
+OpenProject immediately and issue a replacement.
