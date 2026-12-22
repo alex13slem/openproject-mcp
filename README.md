@@ -1,48 +1,49 @@
-# OpenProject for Codex
+# OpenProject MCP Server
 
 <p align="center">
-  <img src="assets/banner-v3.svg" alt="OpenProject for Codex" width="100%">
+  <img src="assets/banner-v3.svg" alt="OpenProject MCP Server" width="100%">
 </p>
 
-[![CI](https://github.com/alex13slem/openproject-codex-plugin/actions/workflows/ci.yml/badge.svg)](https://github.com/alex13slem/openproject-codex-plugin/actions/workflows/ci.yml)
-[![GitHub release](https://img.shields.io/github/v/release/alex13slem/openproject-codex-plugin)](https://github.com/alex13slem/openproject-codex-plugin/releases)
+[![CI](https://github.com/alex13slem/openproject-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/alex13slem/openproject-mcp/actions/workflows/ci.yml)
+[![GitHub release](https://img.shields.io/github/v/release/alex13slem/openproject-mcp)](https://github.com/alex13slem/openproject-mcp/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![OpenProject API v3](https://img.shields.io/badge/OpenProject-API%20v3-1A67A3)](https://www.openproject.org/docs/api/)
-[![GitHub stars](https://img.shields.io/github/stars/alex13slem/openproject-codex-plugin?style=flat)](https://github.com/alex13slem/openproject-codex-plugin/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/alex13slem/openproject-mcp?style=flat)](https://github.com/alex13slem/openproject-mcp/stargazers)
 
-**Manage OpenProject from Codex — projects, work packages, attachments,
-relations, boards, users, watchers, and notifications.** This free,
-open-source integration exposes 41 focused API v3 tools and is designed to
-work with OpenProject Community and Enterprise editions.
+**Manage OpenProject from any MCP-compatible client — projects, work packages,
+attachments, relations, boards, users, watchers, and notifications.** This free,
+open-source stdio MCP server exposes 41 focused OpenProject API v3 tools and
+works with both Community and Enterprise editions.
 
 <p align="center">
-  <img src="assets/demo.svg" alt="Codex finding and updating an OpenProject work package" width="900">
+  <img src="assets/demo.svg" alt="An MCP client finding and updating an OpenProject work package" width="900">
 </p>
 
 ## Why this project
 
 - **Broad read and write coverage:** manage projects and work packages, upload
   attachments, connect related tasks, inspect boards, and handle notifications.
-- **Community Edition friendly:** it uses the generally available OpenProject
-  API v3 rather than requiring the OpenProject MCP Enterprise add-on.
-- **Codex-native workflow:** tools and guidance are packaged together so Codex
-  can safely turn natural-language requests into explicit OpenProject actions.
-- **Runs locally:** credentials stay in a private file on your machine, and
-  OpenProject remains the source of truth for permissions.
+- **Community Edition friendly:** uses the standard OpenProject API v3 rather
+  than requiring an Enterprise add-on.
+- **Client-agnostic & standards-compliant:** follows the official Model Context
+  Protocol specification over stdio with full JSON Schema validation, explicit
+  tool annotations, and built-in server instructions.
+- **Runs locally:** credentials stay on your machine, and OpenProject remains
+  the source of truth for permissions.
 
 OpenProject also provides an official MCP server in Professional plans and
 above. As of July 2026, that server exposes read-only tools. This community
-project is a good fit when you need write operations, Codex-specific guidance,
-or support for Community Edition. See the
+project is a good fit when you need write operations or Community Edition
+support. See the
 [official MCP documentation](https://www.openproject.org/docs/system-admin-guide/integrations/mcp-server/)
 for the current capabilities of OpenProject's server.
 
 ## What it can do
 
 - Create, inspect, update, count, archive, and delete projects.
-- Search work packages with native filters, sorting, and pagination.
+- Search work packages with native filters, sorting, and pagination metadata.
 - Create and update tasks, dates, estimates, progress, hierarchy, assignees,
-  accountable users, priorities, statuses, and versions.
+  responsible users, priorities, statuses, and versions.
 - Read activity history, add comments, and delete work packages.
 - List, download, upload, and delete attachments with size limits.
 - Create and inspect work-package relations and manage watchers.
@@ -51,131 +52,142 @@ for the current capabilities of OpenProject's server.
 - Discover statuses, priorities, types, and project versions.
 - Read otherwise unsupported API v3 resources through a restricted GET-only
   escape hatch.
-- Guide Codex toward safe, explicit OpenProject write operations.
 
 ## Example workflow
 
 ```text
-You:   Find checkout-related tasks in the Storefront project.
-Codex: I found #142 "Handle expired checkout sessions" and
-       #157 "Add payment retry telemetry".
+You:       Find checkout-related tasks in the Storefront project.
+Assistant: I found #142 "Handle expired checkout sessions" and
+           #157 "Add payment retry telemetry".
 
-You:   Add a comment to #142 saying the API fix is ready for review.
-Codex: Added the comment to work package #142.
+You:       Add a comment to #142 saying the API fix is ready for review.
+Assistant: Added the comment to work package #142.
 ```
-
-Codex resolves the request through MCP tools, while OpenProject remains the
-source of truth for permissions and work-package state.
 
 ## Requirements
 
-- [Bun](https://bun.sh/) 1.3 or newer
-- Codex CLI with MCP support
+- Node.js 20+ (when running via `npx` or Docker) or [Bun](https://bun.sh/) 1.3+
+  (when running from source or developing)
+- Any MCP client that supports stdio MCP servers
 - An OpenProject API token with access to the projects you want to manage
 
-The plugin and its local MCP server run natively on macOS, Linux, and Windows.
-It uses stable OpenProject API v3 endpoints and does not require an OpenProject
-Enterprise add-on. If you use Community Edition, make sure API tokens are
-enabled in your instance.
+## Configuration
 
-## Quick start
+The server is published under `io.github.alex13slem/openproject` in the official
+MCP Registry. Configure it in your MCP client using any of the options below.
 
-Clone the repository:
+### Run via npm (`npx`)
 
-```bash
-git clone https://github.com/alex13slem/openproject-codex-plugin.git
-cd openproject-codex-plugin
+```json
+{
+  "mcpServers": {
+    "openproject": {
+      "command": "npx",
+      "args": ["-y", "@alex13slem/openproject-mcp"],
+      "env": {
+        "OPENPROJECT_URL": "https://tasks.example.com",
+        "OPENPROJECT_API_TOKEN": "your-api-token"
+      }
+    }
+  }
+}
 ```
 
-MCP clients that support npm packages can instead run the server with
-`npx -y openproject-codex-plugin` and pass `OPENPROJECT_URL` and
-`OPENPROJECT_API_TOKEN` as environment variables.
-
-The standalone server is published under
-`io.github.alex13slem/openproject` in the official MCP Registry. Marketplace
-installations use the same API permissions and security boundaries as the
-local installer.
-
-### macOS and Linux
-
-Create a private environment file:
+### Run from source with Bun
 
 ```bash
-mkdir -p ~/.codex
-cp .env.example ~/.codex/openproject.env
-chmod 600 ~/.codex/openproject.env
+git clone https://github.com/alex13slem/openproject-mcp.git
+cd openproject-mcp
+bun install --frozen-lockfile
 ```
 
-Set your OpenProject URL and API token in that file:
+```json
+{
+  "mcpServers": {
+    "openproject": {
+      "command": "bun",
+      "args": ["/full/path/to/openproject-mcp/src/server.ts"],
+      "env": {
+        "OPENPROJECT_URL": "https://tasks.example.com",
+        "OPENPROJECT_API_TOKEN": "your-api-token"
+      }
+    }
+  }
+}
+```
+
+### Run with Docker
+
+```bash
+docker build -t openproject-mcp .
+```
+
+```json
+{
+  "mcpServers": {
+    "openproject": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "-e",
+        "OPENPROJECT_URL",
+        "-e",
+        "OPENPROJECT_API_TOKEN",
+        "openproject-mcp"
+      ],
+      "env": {
+        "OPENPROJECT_URL": "https://tasks.example.com",
+        "OPENPROJECT_API_TOKEN": "your-api-token"
+      }
+    }
+  }
+}
+```
+
+### Using an environment file
+
+If `OPENPROJECT_URL` or `OPENPROJECT_API_TOKEN` is not set in the process
+environment, the server reads a private env file from `OPENPROJECT_ENV_FILE`,
+or defaults to:
+
+- `$XDG_CONFIG_HOME/openproject-mcp/env` when `XDG_CONFIG_HOME` is set
+- `~/.config/openproject-mcp/env` otherwise (including Windows)
+
+Copy `.env.example` to that location, restrict its permissions, and fill in
+your values:
+
+```bash
+mkdir -p ~/.config/openproject-mcp
+cp .env.example ~/.config/openproject-mcp/env
+chmod 600 ~/.config/openproject-mcp/env
+```
 
 ```dotenv
 OPENPROJECT_URL=https://tasks.example.com
 OPENPROJECT_API_TOKEN=your-api-token
 ```
 
-Install the MCP integration:
-
-```bash
-./scripts/install.sh
-```
-
-### Windows
-
-From PowerShell, create the environment file:
-
-```powershell
-$envDir = Join-Path $HOME ".codex"
-New-Item -ItemType Directory -Force $envDir
-Copy-Item .env.example (Join-Path $envDir "openproject.env")
-notepad (Join-Path $envDir "openproject.env")
-```
-
-Set `OPENPROJECT_URL` and `OPENPROJECT_API_TOKEN`, save it, then install:
-
-```powershell
-.\scripts\install.ps1
-```
-
-The installer passes paths as separate arguments, so repository and profile
-paths containing spaces work on every supported desktop OS.
-
-### Optional configuration
+### Environment variables
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
+| `OPENPROJECT_URL` | required | Root URL of the OpenProject instance |
+| `OPENPROJECT_API_TOKEN` | required | OpenProject API token |
+| `OPENPROJECT_ENV_FILE` | `~/.config/openproject-mcp/env` | Optional path to a private env file |
 | `OPENPROJECT_PAGE_SIZE` | `25` | Default collection page size, from 1 to 100 |
-| `OPENPROJECT_TIMEOUT_MS` | `30000` | Request timeout, from 1 to 300 seconds |
+| `OPENPROJECT_TIMEOUT_MS` | `30000` | Request timeout, from 1000 to 300000 milliseconds |
 | `OPENPROJECT_AUTH_MODE` | `basic` | Use `basic` for broad compatibility or `bearer` for OpenProject 17.2+ |
 | `OPENPROJECT_ALLOWED_UPLOAD_DIRS` | Current working directory | Platform-separated directories from which upload tools may read files |
+| `OPENPROJECT_TOOLSET` | `all` | `core` to register only the 20 essential tools, `all` for the full 41-tool surface |
 
 Existing configurations may use `OPENPROJECT_BASE_URL` and
 `OPENPROJECT_API_KEY` as compatibility aliases.
 
-### Start using the plugin
-
-Start a new Codex thread, then try prompts such as:
-
-- `Show my active OpenProject tasks.`
-- `Find work packages mentioning the checkout flow.`
-- `Add a progress comment to work package 123.`
-
-The first two prompts are read-only. Write tools are used only for explicit,
-unambiguous requests and return a direct link to the affected work package.
-
-To keep the environment file elsewhere, pass its absolute path during
-installation on any desktop OS:
-
-```bash
-bun scripts/install.ts --env-file /secure/path/openproject.env
-```
-
-```powershell
-.\scripts\install.ps1 --env-file C:\secure\openproject.env
-```
-
 ## Tools
 
-The 41 tools form one consistent OpenProject API surface:
+The 41 tools form one consistent OpenProject API v3 surface:
 
 | Area | Read tools | Write tools |
 | --- | --- | --- |
@@ -190,25 +202,16 @@ The 41 tools form one consistent OpenProject API surface:
 | Reference data | `list_work_package_types`, `list_work_package_statuses`, `list_work_package_priorities`, `list_project_versions` | — |
 | Advanced | `get_openproject_api` | — |
 
-List tools return pagination metadata. Native filter objects use `field`,
-`operator`, and string `values`; count tools should be preferred when only a
-total is needed. `get_openproject_api` accepts only relative GET paths under
-`/api/v3` and cannot call another host.
+List and search tools return pagination metadata (`total`, `count`, `offset`,
+`pageSize`, `hasMore`) alongside `elements`. Every tool publishes standard MCP
+annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`,
+`openWorldHint`) so clients can apply appropriate confirmation policies.
+`get_openproject_api` accepts only relative GET paths under `/api/v3` and
+cannot call another host.
 
-Write operations use the permissions of the API-token owner. Prefer a token
-with only the access you need, never commit it, and keep the environment file
-readable only by your user. File uploads read only explicitly supplied paths
-under configured upload roots, resolve symlinks before enforcing that boundary,
-and reject files above the requested size limit. Delete operations are
-separately marked destructive so MCP clients can require confirmation.
-
-## Codex plugin marketplace
-
-The repository includes a plugin manifest and a marketplace definition at
-`.agents/plugins/marketplace.json`. Codex installations with plugin marketplace
-support can add the repository as a local marketplace. The Bun installer and
-its shell wrappers are the portable fallback when only MCP configuration is
-available.
+Setting `OPENPROJECT_TOOLSET=core` registers only the 20 essential tools
+before the server connects (with no runtime `tools/list_changed` churn),
+leaving remaining read paths accessible via `get_openproject_api`.
 
 ## OpenProject's MCP server compared
 
@@ -217,12 +220,11 @@ available.
 | Community Edition | Yes | Enterprise add-on |
 | Search and read | Yes | Yes |
 | Create, update, comment, relate, and attach | Yes | Read-only as of July 2026 |
-| Codex workflow guidance | Included | Client-independent |
-| Deployment | Local Bun process | Built into OpenProject |
+| Deployment | Local stdio process | Built into OpenProject |
 
 The official server may be preferable for centrally administered, multi-user
-OAuth deployments. This project is aimed at individual Codex users who want a
-portable integration and write-capable workflows.
+OAuth deployments. This project is aimed at users who want a portable,
+client-agnostic integration with write-capable workflows.
 
 ## Documentation
 
@@ -235,11 +237,11 @@ portable integration and write-capable workflows.
 ## Community
 
 - Ask setup questions and share workflows in
-  [GitHub Discussions](https://github.com/alex13slem/openproject-codex-plugin/discussions).
+  [GitHub Discussions](https://github.com/alex13slem/openproject-mcp/discussions).
 - Report reproducible bugs with the
-  [bug template](https://github.com/alex13slem/openproject-codex-plugin/issues/new?template=bug_report.yml).
+  [bug template](https://github.com/alex13slem/openproject-mcp/issues/new?template=bug_report.yml).
 - Propose focused improvements with the
-  [feature template](https://github.com/alex13slem/openproject-codex-plugin/issues/new?template=feature_request.yml).
+  [feature template](https://github.com/alex13slem/openproject-mcp/issues/new?template=feature_request.yml).
 
 Please do not include API tokens, private instance URLs, or customer data in
 public posts.
@@ -247,9 +249,9 @@ public posts.
 ## Development
 
 ```bash
-cd plugins/openproject
 bun install --frozen-lockfile
 bun run check
+bun run build
 ```
 
 Generate a local coverage report with:
@@ -258,49 +260,43 @@ Generate a local coverage report with:
 bun run test:coverage
 ```
 
-The API module is covered by tests for request authentication, HAL collection
-handling, search filters, update payloads, and error responses. See
+Tests verify both the API client helpers and the live MCP protocol surface via
+the official SDK `Client` over `InMemoryTransport`. See
 [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 ## Project layout
 
 ```text
-plugins/openproject/
-├── .codex-plugin/plugin.json   # Plugin metadata
-├── .mcp.json                   # MCP process definition
-├── scripts/
-│   ├── server.ts               # MCP tools and orchestration
-│   └── openproject-api.ts      # Tested API client and payload helpers
-├── skills/openproject/         # Codex workflow guidance
-└── tests/                      # Bun unit tests
-```
-
-Planned work is tracked in the [project roadmap](ROADMAP.md). Contributions and
-well-scoped feature proposals are welcome.
-
-## Uninstall
-
-macOS and Linux:
-
-```bash
-./scripts/uninstall.sh
-```
-
-Windows PowerShell:
-
-```powershell
-.\scripts\uninstall.ps1
+.
+├── src/
+│   ├── server.ts                # Stdio entrypoint
+│   ├── create-server.ts         # McpServer factory and server instructions
+│   ├── config.ts                # Environment and config loading/validation
+│   ├── openproject-api.ts       # HTTP client, HAL helpers, and path guards
+│   ├── toolset.ts               # Core/full toolset selection before connect
+│   └── tools/
+│       ├── shared.ts            # Annotations, pagination, and summarizers
+│       ├── projects.ts          # Project tools
+│       ├── work-packages.ts     # Work-package tools
+│       ├── attachments.ts       # Attachment tools
+│       ├── relations-watchers.ts # Relation and watcher tools
+│       └── workspace.ts         # Users, reference data, notifications, boards, GET escape hatch
+├── tests/
+│   ├── mcp-server.test.ts       # Protocol-level tests via MCP SDK Client
+│   └── openproject-api.test.ts  # Config, API client, and helper unit tests
+├── docs/                        # Architecture and troubleshooting guides
+├── Dockerfile                   # Multi-stage local Docker build
+└── server.json                  # MCP Registry metadata
 ```
 
 ## Project status
 
 This project is community-maintained and is not affiliated with or endorsed by
-OpenProject GmbH or OpenAI. OpenProject is a trademark of OpenProject GmbH.
+OpenProject GmbH. OpenProject is a trademark of OpenProject GmbH.
 
 If this integration saves you time, consider
-[starring the repository](https://github.com/alex13slem/openproject-codex-plugin)
-to help other OpenProject users discover it. Bug reports, tested-version
-reports, and focused contributions are equally valuable.
+[starring the repository](https://github.com/alex13slem/openproject-mcp) to
+help other OpenProject users discover it.
 
 ## License
 

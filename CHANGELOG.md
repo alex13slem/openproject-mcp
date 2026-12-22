@@ -3,6 +3,40 @@
 All notable changes to this project are documented here. The project follows
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- Moved the MCP server package to the repository root (`src/`, `tests/`, root
+  `package.json`), renamed the npm package to `@alex13slem/openproject-mcp`,
+  and renamed the repository to `openproject-mcp`.
+- Removed vendor-specific plugin manifests, marketplace definitions, and
+  client-specific install/uninstall scripts.
+- Replaced the vendor-specific default env file path with
+  `$XDG_CONFIG_HOME/openproject-mcp/env` (defaulting to
+  `~/.config/openproject-mcp/env`).
+- Split tool registrations into domain modules (`src/tools/*`), added standard
+  MCP `instructions` and consistent `ToolAnnotations` across all 41 tools, and
+  read server version from `package.json`.
+- Switched `Dockerfile` to a multi-stage local build from repository sources.
+- Replaced internal-field tests with protocol-level tests using the official
+  MCP SDK `Client` and `InMemoryTransport`.
+
+### Added
+
+- Pre-registration `OPENPROJECT_TOOLSET=core|all` option (20 essential tools
+  vs full 41-tool surface) without runtime `tools/list_changed` churn.
+
+### Fixed
+
+- `search_work_packages` now returns standard pagination metadata (`total`,
+  `count`, `offset`, `pageSize`, `hasMore`, `elements`) matching other
+  collection tools.
+- `OPENPROJECT_PAGE_SIZE` now applies consistently across all paginated list
+  tools.
+- Cross-platform symlink/junction upload path check now passes on Windows
+  without elevated privileges.
+
 ## 0.5.0 — 2026-07-14
 
 ### Added

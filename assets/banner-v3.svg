@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title description">
-  <title id="title">OpenProject for Codex</title>
-  <desc id="description">A dark blue banner showing Codex connected to OpenProject work packages.</desc>
+  <title id="title">OpenProject MCP Server</title>
+  <desc id="description">A dark blue banner showing an MCP client connected to OpenProject work packages.</desc>
   <defs>
     <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#081426"/>
@@ -28,9 +28,9 @@
   </g>
 
   <text x="184" y="105" fill="#9bdfff" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="600" letter-spacing="2">READ + WRITE · COMMUNITY FRIENDLY</text>
-  <text x="80" y="222" fill="#ffffff" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="68" font-weight="750">OpenProject for Codex</text>
+  <text x="80" y="222" fill="#ffffff" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="68" font-weight="750">OpenProject MCP Server</text>
   <text x="80" y="277" fill="#c7dded" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="27">Search, create, update, and discuss work packages</text>
-  <text x="80" y="313" fill="#c7dded" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="27">without leaving your coding workflow.</text>
+  <text x="80" y="313" fill="#c7dded" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="27">from any MCP-compatible client.</text>
 
   <g transform="translate(80 342)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="600">
     <rect width="150" height="36" rx="18" fill="#132f4c" stroke="#39789d"/>

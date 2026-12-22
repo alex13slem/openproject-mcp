@@ -25,44 +25,43 @@ jobs:
         with:
           bun-version: 1.3.13
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
       - name: Install dependencies
-        working-directory: plugins/openproject
         run: bun install --frozen-lockfile
 
       - name: Typecheck
-        working-directory: plugins/openproject
         run: bun run typecheck
 
       - name: Test
-        working-directory: plugins/openproject
         run: bun run test
 
       - name: Build distributable server
-        working-directory: plugins/openproject
         run: bun run build
 
-      - name: Check portable installer
+      - name: Smoke test built server over stdio
+        env:
+          OPENPROJECT_URL: https://tasks.example.com
+          OPENPROJECT_API_TOKEN: smoke-test-token
         run: |
-          bun scripts/install.ts --help
-          bun scripts/uninstall.ts --help
-
-      - name: Check PowerShell syntax
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $failures = 0
-          foreach ($file in @("scripts/install.ps1", "scripts/uninstall.ps1")) {
-            $tokens = $null
-            $errors = $null
-            [System.Management.Automation.Language.Parser]::ParseFile(
-              $file, [ref]$tokens, [ref]$errors
-            ) | Out-Null
-            if ($errors.Count -gt 0) {
-              $errors | Write-Error
-              $failures++
-            }
-          }
-          if ($failures -gt 0) { exit 1 }
+          node -e '
+            const { spawn } = require("node:child_process");
+            const proc = spawn(process.execPath, ["dist/openproject-mcp.js"], { stdio: ["pipe", "pipe", "pipe"] });
+            let out = "";
+            proc.stdout.on("data", (chunk) => { out += chunk.toString(); });
+            proc.on("exit", (code) => {
+              if (!out.includes("\"name\":\"openproject\"")) {
+                console.error("Smoke test failed, exit:", code, "stdout:", out);
+                process.exit(1);
+              }
+              process.exit(0);
+            });
+            proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "ci-smoke", version: "1.0.0" } } }) + "\n");
+            setTimeout(() => proc.stdin.end(), 500);
+          '
 
   validate:
     runs-on: ubuntu-latest
@@ -70,13 +69,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
-      - name: Check shell syntax
-        run: bash -n scripts/install.sh scripts/uninstall.sh
-
       - name: Validate JSON manifests
         run: |
-          python3 -m json.tool .agents/plugins/marketplace.json >/dev/null
-          python3 -m json.tool plugins/openproject/.codex-plugin/plugin.json >/dev/null
-          python3 -m json.tool plugins/openproject/.mcp.json >/dev/null
+          python3 -m json.tool package.json >/dev/null
+          python3 -m json.tool tsconfig.json >/dev/null
           python3 -m json.tool glama.json >/dev/null
           python3 -m json.tool server.json >/dev/null

@@ -4,8 +4,8 @@
 
 ## Validation
 
-- [ ] `bun run typecheck`
-- [ ] `bash -n scripts/install.sh scripts/uninstall.sh`
+- [ ] `bun run check`
+- [ ] `bun run build`
 
 ## Security
 

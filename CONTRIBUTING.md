@@ -6,20 +6,12 @@ change so the approach can be discussed first.
 ## Development setup
 
 1. Install Bun 1.3 or newer.
-2. Install and check the plugin:
+2. Install dependencies and run checks from the repository root:
 
    ```bash
-   cd plugins/openproject
    bun install --frozen-lockfile
    bun run check
-   ```
-
-3. Check the portable installer and Unix wrappers from the repository root:
-
-   ```bash
-   bun scripts/install.ts --help
-   bun scripts/uninstall.ts --help
-   bash -n scripts/install.sh scripts/uninstall.sh
+   bun run build
    ```
 
 Use a test OpenProject instance or a least-privilege token while developing.
@@ -31,6 +23,6 @@ URLs in commits, issues, logs, or screenshots.
 - Keep each pull request focused.
 - Explain user-visible behavior and validation steps.
 - Add or update documentation when behavior changes.
-- Add tests for request-building and API behavior changes.
+- Add tests for request-building, API, and MCP protocol behavior changes.
 - Use Conventional Commits, for example `feat: add status lookup` or
   `fix: preserve work package lock version`.

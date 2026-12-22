@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import {
   assertApiV3Path,
   buildCollectionPath,
@@ -13,34 +13,117 @@ import {
   elements,
   isTextAttachment,
   workPackageWebUrl,
-} from "../scripts/openproject-api.js";
-import { resolveEnvFile } from "../scripts/config.js";
+} from "../src/openproject-api.js";
+import { loadConfig, resolveEnvFile } from "../src/config.js";
 
 describe("configuration", () => {
-  test("uses the cross-platform Codex directory for new installations", () => {
+  test("uses a vendor-neutral config path under ~/.config by default", () => {
     const home = join("home", "test");
-    expect(resolveEnvFile(undefined, home, () => false)).toBe(
-      join(home, ".codex", "openproject.env"),
+    expect(resolveEnvFile(undefined, home, () => false, {})).toBe(
+      join(home, ".config", "openproject-mcp", "env"),
     );
   });
 
-  test("keeps an existing legacy environment file working", () => {
-    const home = join("home", "test");
-    const legacyPath = join(home, ".config", "codex", "openproject.env");
+  test("respects XDG_CONFIG_HOME when set", () => {
+    const xdg = join("custom", "xdg");
     expect(
-      resolveEnvFile(
-        undefined,
-        home,
-        (path) => path === legacyPath,
-      ),
-    ).toBe(legacyPath);
+      resolveEnvFile(undefined, join("home", "test"), () => false, {
+        XDG_CONFIG_HOME: xdg,
+      }),
+    ).toBe(join(xdg, "openproject-mcp", "env"));
   });
 
   test("prefers an explicitly configured environment file", () => {
     const explicitPath = join(process.cwd(), "secure", "openproject.env");
-    expect(resolveEnvFile(explicitPath, join("home", "test"), () => false)).toBe(
-      explicitPath,
+    expect(
+      resolveEnvFile(explicitPath, join("home", "test"), () => false, {}),
+    ).toBe(resolve(explicitPath));
+    expect(
+      resolveEnvFile(undefined, join("home", "test"), () => false, {
+        OPENPROJECT_ENV_FILE: explicitPath,
+      }),
+    ).toBe(resolve(explicitPath));
+  });
+
+  test("validates OpenProject configuration options", () => {
+    const config = loadConfig(
+      {
+        OPENPROJECT_URL: "https://tasks.example.com/",
+        OPENPROJECT_API_TOKEN: "secret-token",
+        OPENPROJECT_PAGE_SIZE: "40",
+        OPENPROJECT_TIMEOUT_MS: "15000",
+        OPENPROJECT_AUTH_MODE: "bearer",
+        OPENPROJECT_TOOLSET: "core",
+      },
+      { fileExists: () => false },
     );
+
+    expect(config).toEqual({
+      baseUrl: "https://tasks.example.com",
+      apiToken: "secret-token",
+      defaultPageSize: 40,
+      timeoutMs: 15000,
+      authMode: "bearer",
+      toolset: "core",
+    });
+
+    expect(() =>
+      loadConfig(
+        {
+          OPENPROJECT_URL: "https://tasks.example.com",
+          OPENPROJECT_API_TOKEN: "t",
+          OPENPROJECT_TOOLSET: "invalid",
+        },
+        { fileExists: () => false },
+      ),
+    ).toThrow(/OPENPROJECT_TOOLSET/);
+
+    expect(() =>
+      loadConfig(
+        {
+          OPENPROJECT_URL: "https://tasks.example.com",
+          OPENPROJECT_API_TOKEN: "t",
+          OPENPROJECT_PAGE_SIZE: "0",
+        },
+        { fileExists: () => false },
+      ),
+    ).toThrow(/OPENPROJECT_PAGE_SIZE/);
+
+    expect(() =>
+      loadConfig(
+        {
+          OPENPROJECT_URL: "https://tasks.example.com",
+          OPENPROJECT_API_TOKEN: "t",
+          OPENPROJECT_TIMEOUT_MS: "500",
+        },
+        { fileExists: () => false },
+      ),
+    ).toThrow(/OPENPROJECT_TIMEOUT_MS/);
+
+    expect(() =>
+      loadConfig(
+        {
+          OPENPROJECT_URL: "https://tasks.example.com",
+          OPENPROJECT_API_TOKEN: "t",
+          OPENPROJECT_AUTH_MODE: "oauth",
+        },
+        { fileExists: () => false },
+      ),
+    ).toThrow(/OPENPROJECT_AUTH_MODE/);
+  });
+
+  test("accepts OPENPROJECT_BASE_URL and OPENPROJECT_API_KEY aliases", () => {
+    const config = loadConfig(
+      {
+        OPENPROJECT_BASE_URL: "https://alias.example.com",
+        OPENPROJECT_API_KEY: "alias-key",
+      },
+      { fileExists: () => false },
+    );
+    expect(config.baseUrl).toBe("https://alias.example.com");
+    expect(config.apiToken).toBe("alias-key");
+    expect(config.toolset).toBe("all");
+    expect(config.defaultPageSize).toBe(25);
   });
 });
 
@@ -118,9 +201,12 @@ describe("createOpenProjectApi", () => {
       "https://tasks.example.com",
       "test-token",
       async () =>
-        new Response(JSON.stringify({ errorIdentifier: "urn:openproject-org:api:v3:errors:NotFound" }), {
-          status: 404,
-        }),
+        new Response(
+          JSON.stringify({
+            errorIdentifier: "urn:openproject-org:api:v3:errors:NotFound",
+          }),
+          { status: 404 },
+        ),
     );
 
     await expect(api("/api/v3/work_packages/404")).rejects.toThrow(
@@ -191,18 +277,17 @@ describe("createOpenProjectApi", () => {
         }),
     );
 
-    await expect(api.download("/api/v3/attachments/4/content", 100)).rejects.toThrow(
-      /1000 bytes.*100 bytes/,
-    );
+    await expect(
+      api.download("/api/v3/attachments/4/content", 100),
+    ).rejects.toThrow(/1000 bytes.*100 bytes/);
   });
 });
 
 describe("HAL helpers", () => {
   test("extracts embedded collection elements", () => {
-    expect(elements({ _embedded: { elements: [{ id: 1 }, { id: 2 }] } })).toEqual([
-      { id: 1 },
-      { id: 2 },
-    ]);
+    expect(elements({ _embedded: { elements: [{ id: 1 }, { id: 2 }] } })).toEqual(
+      [{ id: 1 }, { id: 2 }],
+    );
     expect(elements({})).toEqual([]);
   });
 
@@ -263,7 +348,9 @@ describe("HAL helpers", () => {
     expect(workPackageWebUrl("https://tasks.example.com/", 42)).toBe(
       "https://tasks.example.com/work_packages/42",
     );
-    expect(workPackageWebUrl("https://tasks.example.com", undefined)).toBeUndefined();
+    expect(
+      workPackageWebUrl("https://tasks.example.com", undefined),
+    ).toBeUndefined();
   });
 
   test("compacts attachment metadata and detects readable text files", () => {
@@ -285,7 +372,9 @@ describe("HAL helpers", () => {
       author: { href: "/api/v3/users/2", title: "Alex" },
       downloadLocation: null,
     });
-    expect(isTextAttachment("accounting.md", "application/octet-stream")).toBe(true);
+    expect(isTextAttachment("accounting.md", "application/octet-stream")).toBe(
+      true,
+    );
     expect(isTextAttachment("report.pdf", "application/pdf")).toBe(false);
   });
 });
@@ -393,7 +482,9 @@ describe("collection helpers", () => {
   });
 
   test("reports pagination and validates safe passthrough paths", () => {
-    expect(collectionResult({ total: 25, count: 10, offset: 2, pageSize: 10 })).toEqual({
+    expect(
+      collectionResult({ total: 25, count: 10, offset: 2, pageSize: 10 }),
+    ).toEqual({
       total: 25,
       count: 10,
       offset: 2,
