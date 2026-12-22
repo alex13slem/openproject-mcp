@@ -4,14 +4,12 @@
   "workspaces": {
     "": {
       "name": "openproject-codex-plugin",
-      "dependencies": {
-        "@modelcontextprotocol/sdk": "1.29.0",
-        "zod": "3.25.76",
-      },
       "devDependencies": {
+        "@modelcontextprotocol/sdk": "1.29.0",
         "@types/bun": "1.3.14",
         "@types/node": "24.10.0",
         "typescript": "5.9.3",
+        "zod": "3.25.76",
       },
     },
   },
